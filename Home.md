@@ -82,24 +82,83 @@ gitdeck --version
 
 ## Configuration
 
-Config file location: `~/.config/gitdeck/config.toml`
+### Config file location
+
+gitdeck stores its configuration at:
+
+```
+~/.config/gitdeck/config.toml
+```
+
+The file is created automatically the first time gitdeck saves a token after authentication. You can also create it manually before the first run.
+
+### Full reference
 
 ```toml
-# Number of recent pipelines to show (default: 3)
+# Number of recent pipelines to show in the list (default: 3)
 pipeline_limit = 3
 
 [github]
-client_id = "YOUR_GITHUB_OAUTH_APP_CLIENT_ID"
-# token is written here automatically after first login
+# OAuth App Client ID — only needed if you want to use your own app.
+# gitdeck ships with a default client_id for github.com so this is optional.
+client_id = ""
+# OAuth access token. Written here automatically after first login.
+# You can also paste a Personal Access Token (PAT) directly.
+token = ""
 
 [gitlab]
-client_id = "YOUR_GITLAB_OAUTH_APP_CLIENT_ID"
-# only needed for self-hosted GitLab instances
-# url = "https://gitlab.example.com"
-# token is written here automatically after first login
+# OAuth App Application ID — only needed if you want to use your own app.
+# gitdeck ships with a default client_id for gitlab.com so this is optional.
+client_id = ""
+# OAuth access token. Written here automatically after first login.
+# You can also paste a Personal Access Token (PAT) directly.
+token = ""
+# Base URL of your GitLab instance. Leave empty for gitlab.com.
+# Required for self-hosted GitLab.
+url = ""
 ```
 
-The config file is created automatically on first run. You only need to add `client_id` values if you want to use OAuth Device Flow authentication (recommended). For quick setup, environment variables work without any config file.
+### Using your own OAuth app
+
+By default gitdeck uses its own pre-registered OAuth apps for github.com and gitlab.com — no configuration needed. However if you prefer to use your own app (for example to keep tokens scoped to your organization, or for a self-hosted instance), register an OAuth app and set `client_id` in the config:
+
+```toml
+[gitlab]
+client_id = "your_application_id_here"
+url = "https://gitlab.yourcompany.com"  # omit for gitlab.com
+```
+
+See [Setting up OAuth Apps](#setting-up-oauth-apps) below for step-by-step instructions.
+
+### Using a Personal Access Token instead of OAuth
+
+If you already have a PAT and don't want to go through the OAuth flow, paste it directly into the config:
+
+```toml
+[github]
+token = "ghp_xxxxxxxxxxxxxxxxxxxx"
+
+[gitlab]
+token = "glpat-xxxxxxxxxxxxxxxxxxxx"
+```
+
+gitdeck will use the token as-is and skip the OAuth flow entirely.
+
+### Environment variable overrides
+
+Environment variables always take precedence over the config file and require no file at all:
+
+| Variable       | Description                                              |
+|----------------|----------------------------------------------------------|
+| `GITHUB_TOKEN` | GitHub OAuth token or PAT. Overrides `github.token`.    |
+| `GITLAB_TOKEN` | GitLab OAuth token or PAT. Overrides `gitlab.token`.    |
+| `GITLAB_URL`   | GitLab instance base URL. Overrides `gitlab.url`.        |
+
+```bash
+export GITLAB_TOKEN=glpat-xxxxxxxxxxxxxxxxxxxx
+export GITLAB_URL=https://gitlab.yourcompany.com
+gitdeck
+```
 
 ---
 
