@@ -1,5 +1,9 @@
 # gitdeck
 
+<p align="center">
+  <img src="https://github.com/waabox/gitdeck/blob/main/assets/logo-png.png?raw=true" width="30%" alt="gitdeck logo" />
+</p>
+
 A terminal UI for monitoring CI/CD pipelines. Run it from any git repository and get an instant overview of pipeline runs and job statuses — no browser required.
 
 Supports **GitHub Actions** and **GitLab CI/CD** (cloud and self-hosted).
