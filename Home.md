@@ -212,34 +212,53 @@ Environment variables always take precedence over the config file.
 
 ## Interface Overview
 
+gitdeck uses a hierarchical drill-down navigation: **Pipelines → Jobs → Steps**. Each level is a full-width screen. Press `Enter` to drill down, `Esc` to go back.
+
+### Pipelines view (default)
+
 ```
- gitdeck | gitdeck / ⎇ main a7e7cc7 / feat: redesign TUI header and status bar
+ gitdeck | gitdeck / ⎇ main a7e7cc7 / feat: redesign TUI header
 ────────────────────────────────────────────────────────────
- PIPELINES [active]
-> ● main  a7e7cc7  "feat: redesign TUI header"  waabox   2m
-  ✓ main  f457e1f  "docs: fix TUI example"      waabox  45s
-  ✓ main  92cdde9  "chore: ignore .DS_Store"    waabox   1m
+ Pipelines
+> ● #22285124958  main               2m ago
+  ✓ #22285124957  main              45s ago
+  ✗ #22285124956  feat/auth          1h ago
+────────────────────────────────────────────────────────────
+ #22285124958 by waabox
+────────────────────────────────────────────────────────────
+ ↑/↓: navigate   enter: open   ctrl+r: refresh   r: rerun   x: cancel   q: quit
+```
 
- JOBS
-  ✓ build    12s
-  ✓ test     38s
-  ● lint      3s
+### Jobs view (after pressing Enter on a pipeline)
 
+```
+ gitdeck | gitdeck / ⎇ main a7e7cc7 / feat: redesign TUI header
 ────────────────────────────────────────────────────────────
-#22285124958 by Emiliano Arango (waabox)
+ Jobs for Pipeline #22285124958
+> ✓ build                         12s
+  ✗ test                          38s
+  ○ deploy                         --
 ────────────────────────────────────────────────────────────
- ↑/↓: navigate   tab: switch panel   enter: select/expand   ctrl+r: refresh   r: rerun   x: cancel   q: quit
+ ↑/↓: navigate   enter: steps   l: logs   esc: back   r: rerun   x: cancel   q: quit
+```
+
+### Steps view (after pressing Enter on a job)
+
+```
+ gitdeck | gitdeck / ⎇ main a7e7cc7 / feat: redesign TUI header
+────────────────────────────────────────────────────────────
+ Steps for Job: test
+> ✓ Checkout code                   2s
+  ✓ Install dependencies           15s
+  ✗ Run tests                      28s
+  ○ Upload coverage                 --
+────────────────────────────────────────────────────────────
+ ↑/↓: navigate   l: logs   esc: back   q: quit
 ```
 
 **Header** — shows the repo name, current branch with ⎇ symbol, short commit SHA, and first line of the commit message.
 
-**PIPELINES panel** — lists recent pipeline runs with status icon, branch, SHA, commit message, author, and duration. Auto-refreshes every 5 seconds when a pipeline is running, 30 seconds otherwise.
-
-**JOBS panel** — shows the jobs for the selected pipeline. Press `Enter` on a job to expand its individual steps inline. Press `Tab` to move focus here, then `l` to view logs.
-
-**Status bar** — shows the selected pipeline ID and author, framed by separators.
-
-**Footer** — context-aware keyboard hints. Changes when the jobs panel is focused to show `l: logs`.
+**Footer** — context-aware keyboard hints that change depending on the current view.
 
 ### Status icons
 
@@ -255,43 +274,42 @@ Environment variables always take precedence over the config file.
 
 ## Keyboard Shortcuts
 
-### Global
+### Navigation
 
-| Key            | Action                                       |
-|----------------|----------------------------------------------|
-| `Tab`          | Switch focus between Pipelines and Jobs      |
-| `↑` / `↓`      | Navigate items in the focused panel          |
-| `Enter`        | Select pipeline / expand job steps           |
-| `ctrl+r`       | Force refresh pipelines                      |
-| `r`            | Re-run selected pipeline (asks confirmation) |
-| `x`            | Cancel selected pipeline (asks confirmation) |
-| `Esc`          | Return focus to pipelines panel              |
-| `q` / `Ctrl+C` | Quit                                         |
+| Key            | Action                                              |
+|----------------|-----------------------------------------------------|
+| `↑` / `↓`      | Navigate items / scroll logs                        |
+| `Enter`        | Drill down: Pipelines → Jobs → Steps                |
+| `Esc`          | Go back: Steps → Jobs → Pipelines / close log viewer |
+| `ctrl+r`       | Force refresh pipelines                             |
+| `q` / `Ctrl+C` | Quit                                                |
 
-### Jobs panel (when focused)
+### Actions
 
-| Key | Action                                |
-|-----|---------------------------------------|
-| `l` | Open full log viewer for selected job |
+| Key | Where              | Action                                |
+|-----|--------------------|---------------------------------------|
+| `l` | Jobs, Steps        | Open full log viewer for selected job |
+| `r` | Pipelines, Jobs    | Re-run selected pipeline (asks confirmation) |
+| `x` | Pipelines, Jobs    | Cancel selected pipeline (asks confirmation) |
 
 ### Log viewer
 
-| Key             | Action                   |
-|-----------------|--------------------------|
-| `↑` / `↓`       | Scroll one line          |
-| `PgUp` / `PgDn` | Scroll one page          |
-| `g`             | Jump to top              |
-| `G`             | Jump to bottom           |
-| `Esc`           | Close and return to jobs |
+| Key             | Action         |
+|-----------------|----------------|
+| `↑` / `↓`       | Scroll one line |
+| `PgUp` / `PgDn` | Scroll one page |
+| `g`             | Jump to top    |
+| `G`             | Jump to bottom |
+| `Esc`           | Close logs     |
 
 ---
 
 ## Log Viewer
 
-Press `l` while the **JOBS panel is focused** and a job is selected to open the full log output in a fullscreen scrollable panel.
+Press `l` from the **Jobs** or **Steps** view to open the full log output in a fullscreen scrollable panel.
 
 ```
- gitdeck  /  gitdeck  [logs] build
+ gitdeck  waabox/gitdeck  [logs] build
 ────────────────────────────────────────────────────────────
 Run actions/checkout@v4
   with:
@@ -301,7 +319,7 @@ Run actions/checkout@v4
  ↑/↓: scroll   PgUp/PgDn: page   g/G: top/bottom   esc: back
 ```
 
-Press `Esc` to return to the main view.
+Press `Esc` to return to the previous view.
 
 ---
 
