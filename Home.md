@@ -212,7 +212,7 @@ Environment variables always take precedence over the config file.
 
 ## Interface Overview
 
-gitdeck uses a hierarchical drill-down navigation: **Pipelines → Jobs → Steps**. Each level is a full-width screen. Press `Enter` to drill down, `Esc` to go back.
+gitdeck uses a hierarchical drill-down navigation: **Pipelines → Jobs → Steps**. Each level is a full-width screen. Press `Enter` to drill down, `Esc` to go back. If a job has no steps (common with GitLab CI), pressing `Enter` opens the logs directly.
 
 ### Pipelines view (default)
 
@@ -279,7 +279,7 @@ gitdeck uses a hierarchical drill-down navigation: **Pipelines → Jobs → Step
 | Key            | Action                                              |
 |----------------|-----------------------------------------------------|
 | `↑` / `↓`      | Navigate items / scroll logs                        |
-| `Enter`        | Drill down: Pipelines → Jobs → Steps                |
+| `Enter`        | Drill down: Pipelines → Jobs → Steps (auto-opens logs if no steps) |
 | `Esc`          | Go back: Steps → Jobs → Pipelines / close log viewer |
 | `ctrl+r`       | Force refresh pipelines                             |
 | `q` / `Ctrl+C` | Quit                                                |
@@ -320,6 +320,16 @@ Run actions/checkout@v4
 ```
 
 Press `Esc` to return to the previous view.
+
+---
+
+## Running Multiple Instances
+
+gitdeck is safe to run in multiple terminals simultaneously (e.g. one per repository). Token refresh and config writes are coordinated across instances using file locking, so you won't lose your GitLab session when one instance refreshes its OAuth token.
+
+- Config writes are atomic (crash-safe)
+- GitLab token refresh is coordinated: only one instance refreshes, others adopt the new token from disk
+- Startup authentication is serialized to prevent multiple Device Flow prompts
 
 ---
 
