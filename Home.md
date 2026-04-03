@@ -333,6 +333,20 @@ gitdeck is safe to run in multiple terminals simultaneously (e.g. one per reposi
 
 ---
 
+## Offline Handling
+
+gitdeck handles internet disconnections gracefully instead of crashing:
+
+- When the connection drops, a banner appears: `⚠ No internet connection — retrying automatically...`
+- The auto-refresh tick stays alive and keeps retrying in the background
+- If pipelines were already loaded, the list remains visible with the banner on top
+- When connectivity returns, a transient `✓ Back online` message confirms recovery and disappears after 3 seconds
+- Manual refresh with `ctrl+r` also works while offline without disrupting the UI
+
+This applies to all network operations: pipeline loads, job details, log fetches, actions (rerun/cancel), and re-authentication flows.
+
+---
+
 ## Environment Variables
 
 | Variable       | Description                                                         |
